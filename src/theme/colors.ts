@@ -1,5 +1,44 @@
+export type ThemeName = 'green' | 'blue';
+
+export interface ThemePalette {
+  name: ThemeName;
+  label: string;
+  primary: string;
+  primaryDark: string;
+  primarySoft: string;
+  primaryBorder: string;
+  primaryAccent: string;
+  heroOverlay: string;
+  ctaDark: string;
+}
+
+export const THEMES: Record<ThemeName, ThemePalette> = {
+  green: {
+    name: 'green',
+    label: 'Eco Green',
+    primary: '#059669',
+    primaryDark: '#047857',
+    primarySoft: '#ECFDF5',
+    primaryBorder: '#A7F3D0',
+    primaryAccent: '#6EE7B7',
+    heroOverlay: 'rgba(6, 78, 59, 0.45)',
+    ctaDark: '#065F46',
+  },
+  blue: {
+    name: 'blue',
+    label: 'Ocean Blue',
+    primary: '#1D6CE0',
+    primaryDark: '#0B63E5',
+    primarySoft: '#EBF3FF',
+    primaryBorder: '#BFDBFE',
+    primaryAccent: '#93C5FD',
+    heroOverlay: 'rgba(30, 58, 138, 0.45)',
+    ctaDark: '#0B3D7A',
+  },
+};
+
 export const colors = {
-  primary: '#059669', // Emerald 600
+  primary: '#059669',
   primaryDark: '#047857',
   primaryLight: '#dcfce7',
   teal: '#0d9488',

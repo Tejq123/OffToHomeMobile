@@ -1,6 +1,9 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { useTheme } from '../context/ThemeContext';
 import { TabParamList } from '../commons/types';
 import { FindRideScreen } from './FindRideScreen';
 import { OfferRideScreen } from './OfferRideScreen';
@@ -12,20 +15,38 @@ const Tab = createBottomTabNavigator<TabParamList>();
 const TabNavigator = Tab.Navigator as React.ComponentType<any>;
 const TabScreen = Tab.Screen as React.ComponentType<any>;
 
-const tabIcons: Record<string, { label: string; icon: string }> = {
-  Find: { label: 'Find Ride', icon: '🔍' },
-  Offer: { label: 'Offer Ride', icon: '➕' },
-  Trips: { label: 'My Trips', icon: '🚗' },
-  Wallet: { label: 'Wallet', icon: '👛' },
-  Profile: { label: 'Profile', icon: '👤' },
+const tabMeta: Record<
+  string,
+  { label: string; icon: string; activeIcon: string }
+> = {
+  Find: { label: 'Find Ride', icon: 'search-outline', activeIcon: 'search' },
+  Offer: {
+    label: 'Offer Ride',
+    icon: 'add-circle-outline',
+    activeIcon: 'add-circle',
+  },
+  Trips: { label: 'My Trips', icon: 'car-outline', activeIcon: 'car' },
+  Wallet: { label: 'Wallet', icon: 'wallet-outline', activeIcon: 'wallet' },
+  Profile: { label: 'Profile', icon: 'person-outline', activeIcon: 'person' },
 };
 
-const CustomTabBar = ({ state, descriptors, navigation }: any) => {
+const CustomTabBar = ({ state, navigation }: any) => {
+  const insets = useSafeAreaInsets();
+  const { theme } = useTheme();
+
   return (
-    <View className="flex-row bg-white border-t border-slate-200 py-2 px-1 justify-around items-center h-16 shadow-lg">
+    <View
+      style={[
+        styles.tabBar,
+        { paddingBottom: Math.max(insets.bottom, 6), height: 60 + Math.max(insets.bottom - 6, 0) },
+      ]}>
       {state.routes.map((route: any, index: number) => {
         const isFocused = state.index === index;
-        const iconInfo = tabIcons[route.name] || { label: route.name, icon: '•' };
+        const meta = tabMeta[route.name] || {
+          label: route.name,
+          icon: 'ellipse-outline',
+          activeIcon: 'ellipse',
+        };
 
         const onPress = () => {
           const event = navigation.emit({
@@ -43,15 +64,30 @@ const CustomTabBar = ({ state, descriptors, navigation }: any) => {
           <TouchableOpacity
             key={route.key}
             onPress={onPress}
-            className={`flex-1 items-center justify-center py-1 rounded-xl ${isFocused ? 'bg-emerald-50' : ''}`}
+            style={styles.tabItem}
             activeOpacity={0.7}>
-            <Text className="text-base">{iconInfo.icon}</Text>
+            <Ionicons
+              name={isFocused ? meta.activeIcon : meta.icon}
+              size={22}
+              color={isFocused ? theme.primary : '#334155'}
+            />
             <Text
-              className={`text-[10px] mt-0.5 ${
-                isFocused ? 'font-black text-emerald-700' : 'font-semibold text-slate-400'
-              }`}>
-              {iconInfo.label}
+              style={[
+                styles.tabLabel,
+                isFocused
+                  ? [styles.tabLabelActive, { color: theme.primary }]
+                  : styles.tabLabelInactive,
+              ]}>
+              {meta.label}
             </Text>
+            {isFocused && (
+              <View
+                style={[
+                  styles.activeIndicator,
+                  { backgroundColor: theme.primary },
+                ]}
+              />
+            )}
           </TouchableOpacity>
         );
       })}
@@ -72,5 +108,50 @@ export const BottomTabNavigation: React.FC = () => {
     </TabNavigator>
   );
 };
+
+const styles = StyleSheet.create({
+  tabBar: {
+    flexDirection: 'row',
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1,
+    borderTopColor: '#E2E8F0',
+    paddingTop: 6,
+    paddingHorizontal: 6,
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    elevation: 10,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+  },
+  tabItem: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: '100%',
+    position: 'relative',
+  },
+  tabLabel: {
+    fontSize: 11,
+    marginTop: 2,
+  },
+  tabLabelActive: {
+    fontWeight: '700',
+    color: '#1D6CE0',
+  },
+  tabLabelInactive: {
+    fontWeight: '500',
+    color: '#334155',
+  },
+  activeIndicator: {
+    position: 'absolute',
+    bottom: 0,
+    width: 48,
+    height: 2.5,
+    borderRadius: 2,
+    backgroundColor: '#1D6CE0',
+  },
+});
 
 export default BottomTabNavigation;

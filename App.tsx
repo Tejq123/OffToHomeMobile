@@ -8,6 +8,7 @@ import { RootStackNavigation, SCREENS } from './src/commons/types';
 import BottomTabNavigation from './src/screens/BottomTabNavigation';
 import ProfileScreen from './src/screens/ProfileScreen';
 import { RideProvider } from './src/context/RideContext';
+import { ThemeProvider } from './src/context/ThemeContext';
 
 const Stack = createNativeStackNavigator<RootStackNavigation>();
 const AppNavigationContainer = NavigationContainer as React.ComponentType<any>;
@@ -18,24 +19,26 @@ function App() {
   return (
     <SafeAreaProvider>
       <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
-      <RideProvider>
-        <AppNavigationContainer ref={navigationRef}>
-          <StackNavigator
-            screenOptions={{
-              headerShown: false,
-            }}
-            initialRouteName={SCREENS.DASHBOARD}>
-            <StackScreen
-              name={SCREENS.DASHBOARD}
-              component={BottomTabNavigation}
-            />
-            <StackScreen
-              name={SCREENS.PROFILE}
-              component={ProfileScreen}
-            />
-          </StackNavigator>
-        </AppNavigationContainer>
-      </RideProvider>
+      <ThemeProvider>
+        <RideProvider>
+          <AppNavigationContainer ref={navigationRef}>
+            <StackNavigator
+              screenOptions={{
+                headerShown: false,
+              }}
+              initialRouteName={SCREENS.DASHBOARD}>
+              <StackScreen
+                name={SCREENS.DASHBOARD}
+                component={BottomTabNavigation}
+              />
+              <StackScreen
+                name={SCREENS.PROFILE}
+                component={ProfileScreen}
+              />
+            </StackNavigator>
+          </AppNavigationContainer>
+        </RideProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }
