@@ -7,6 +7,9 @@ import { navigationRef } from './src/navigation/navigationServices';
 import { RootStackNavigation, SCREENS } from './src/commons/types';
 import BottomTabNavigation from './src/screens/BottomTabNavigation';
 import ProfileScreen from './src/screens/ProfileScreen';
+import LoginScreen from './src/screens/LoginScreen';
+import RegisterScreen from './src/screens/RegisterScreen';
+import OtpScreen from './src/screens/OtpScreen';
 import { RideProvider } from './src/context/RideContext';
 import { ThemeProvider } from './src/context/ThemeContext';
 
@@ -26,7 +29,13 @@ function App() {
               screenOptions={{
                 headerShown: false,
               }}
-              initialRouteName={SCREENS.DASHBOARD}>
+              initialRouteName={SCREENS.LOGIN}>
+              <StackScreen name={SCREENS.LOGIN} component={LoginScreen} />
+              <StackScreen
+                name={SCREENS.REGISTER}
+                component={RegisterScreen}
+              />
+              <StackScreen name={SCREENS.OTP} component={OtpScreen} />
               <StackScreen
                 name={SCREENS.DASHBOARD}
                 component={BottomTabNavigation}

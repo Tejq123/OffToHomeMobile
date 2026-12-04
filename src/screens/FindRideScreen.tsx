@@ -321,18 +321,20 @@ export const FindRideScreen = ({ navigation }: any) => {
             </View>
           </View>
 
-          {/* TRAVEL DATE (CALENDAR PICKER) */}
+          {/* TRAVEL DATE (INLINE CALENDAR PICKER) */}
           <TouchableOpacity
             activeOpacity={0.75}
             onPress={() => {
-              setCalendarMonth(
-                new Date(
-                  selectedDate.getFullYear(),
-                  selectedDate.getMonth(),
-                  1,
-                ),
-              );
-              setCalendarVisible(true);
+              if (!calendarVisible) {
+                setCalendarMonth(
+                  new Date(
+                    selectedDate.getFullYear(),
+                    selectedDate.getMonth(),
+                    1,
+                  ),
+                );
+              }
+              setCalendarVisible(prev => !prev);
             }}
             className="flex-row items-center py-2.5 border-b border-slate-100">
             <Ionicons name="calendar-outline" size={19} color={theme.primary} />
@@ -345,9 +347,84 @@ export const FindRideScreen = ({ navigation }: any) => {
             <View
               style={{ backgroundColor: theme.primarySoft }}
               className="w-8 h-8 rounded-lg items-center justify-center">
-              <Ionicons name="calendar" size={16} color={theme.primary} />
+              <Ionicons
+                name={calendarVisible ? 'chevron-up' : 'calendar'}
+                size={16}
+                color={theme.primary}
+              />
             </View>
           </TouchableOpacity>
+
+          {calendarVisible && (
+            <View className="bg-slate-50 rounded-2xl p-3 my-2 border border-slate-200">
+              <View className="flex-row items-center justify-between mb-2.5">
+                <TouchableOpacity
+                  onPress={() => handleChangeMonth(-1)}
+                  className="w-8 h-8 rounded-full bg-white border border-slate-200 items-center justify-center">
+                  <Ionicons name="chevron-back" size={16} color="#334155" />
+                </TouchableOpacity>
+
+                <Text className="text-sm font-extrabold text-slate-900">
+                  {FULL_MONTHS[calendarMonth.getMonth()]}{' '}
+                  {calendarMonth.getFullYear()}
+                </Text>
+
+                <TouchableOpacity
+                  onPress={() => handleChangeMonth(1)}
+                  className="w-8 h-8 rounded-full bg-white border border-slate-200 items-center justify-center">
+                  <Ionicons name="chevron-forward" size={16} color="#334155" />
+                </TouchableOpacity>
+              </View>
+
+              <View className="flex-row mb-1.5">
+                {WEEK_DAYS.map(day => (
+                  <View key={day} className="flex-1 items-center">
+                    <Text className="text-[11px] font-bold text-slate-400">
+                      {day}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+
+              <View className="flex-row flex-wrap">
+                {calendarCells.map((day, index) => {
+                  const isSelected =
+                    day !== null &&
+                    selectedDate.getDate() === day &&
+                    selectedDate.getMonth() === calendarMonth.getMonth() &&
+                    selectedDate.getFullYear() === calendarMonth.getFullYear();
+
+                  return (
+                    <View
+                      key={index}
+                      style={{ width: '14.28%' }}
+                      className="items-center py-0.5">
+                      {day !== null ? (
+                        <TouchableOpacity
+                          activeOpacity={0.75}
+                          onPress={() => handleSelectDay(day)}
+                          style={
+                            isSelected
+                              ? { backgroundColor: theme.primary }
+                              : undefined
+                          }
+                          className="w-8 h-8 rounded-full items-center justify-center">
+                          <Text
+                            className={`text-xs font-bold ${
+                              isSelected ? 'text-white' : 'text-slate-800'
+                            }`}>
+                            {day}
+                          </Text>
+                        </TouchableOpacity>
+                      ) : (
+                        <View className="w-8 h-8" />
+                      )}
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
+          )}
 
           {/* PASSENGERS (- / + STEPPER) */}
           <View className="flex-row items-center py-2.5">
@@ -552,90 +629,6 @@ export const FindRideScreen = ({ navigation }: any) => {
           </View>
         )}
       </ScrollView>
-
-      {/* CALENDAR PICKER MODAL */}
-      <Modal
-        visible={calendarVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setCalendarVisible(false)}>
-        <View className="flex-1 bg-slate-900/55 justify-center px-5">
-          <View className="bg-white rounded-3xl p-4" style={{ elevation: 6 }}>
-            <View className="flex-row items-center justify-between mb-3">
-              <TouchableOpacity
-                onPress={() => handleChangeMonth(-1)}
-                className="w-8 h-8 rounded-full bg-slate-100 items-center justify-center">
-                <Ionicons name="chevron-back" size={18} color="#334155" />
-              </TouchableOpacity>
-
-              <Text className="text-base font-extrabold text-slate-900">
-                {FULL_MONTHS[calendarMonth.getMonth()]}{' '}
-                {calendarMonth.getFullYear()}
-              </Text>
-
-              <TouchableOpacity
-                onPress={() => handleChangeMonth(1)}
-                className="w-8 h-8 rounded-full bg-slate-100 items-center justify-center">
-                <Ionicons name="chevron-forward" size={18} color="#334155" />
-              </TouchableOpacity>
-            </View>
-
-            <View className="flex-row mb-2">
-              {WEEK_DAYS.map(day => (
-                <View key={day} className="flex-1 items-center">
-                  <Text className="text-[11px] font-bold text-slate-400">
-                    {day}
-                  </Text>
-                </View>
-              ))}
-            </View>
-
-            <View className="flex-row flex-wrap">
-              {calendarCells.map((day, index) => {
-                const isSelected =
-                  day !== null &&
-                  selectedDate.getDate() === day &&
-                  selectedDate.getMonth() === calendarMonth.getMonth() &&
-                  selectedDate.getFullYear() === calendarMonth.getFullYear();
-
-                return (
-                  <View
-                    key={index}
-                    style={{ width: '14.28%' }}
-                    className="items-center py-1">
-                    {day !== null ? (
-                      <TouchableOpacity
-                        activeOpacity={0.75}
-                        onPress={() => handleSelectDay(day)}
-                        style={
-                          isSelected
-                            ? { backgroundColor: theme.primary }
-                            : undefined
-                        }
-                        className="w-9 h-9 rounded-full items-center justify-center">
-                        <Text
-                          className={`text-xs font-bold ${
-                            isSelected ? 'text-white' : 'text-slate-800'
-                          }`}>
-                          {day}
-                        </Text>
-                      </TouchableOpacity>
-                    ) : (
-                      <View className="w-9 h-9" />
-                    )}
-                  </View>
-                );
-              })}
-            </View>
-
-            <TouchableOpacity
-              onPress={() => setCalendarVisible(false)}
-              className="mt-3 py-2.5 rounded-full bg-slate-100 items-center">
-              <Text className="text-xs font-bold text-slate-700">Close</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
 
       {/* BOOKING MODAL */}
       {selectedRide && (

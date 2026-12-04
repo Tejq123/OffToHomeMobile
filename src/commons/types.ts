@@ -2,6 +2,9 @@ import { NavigatorScreenParams } from '@react-navigation/native';
 import { Ride } from '../types';
 
 export enum SCREENS {
+  LOGIN = 'LOGIN',
+  REGISTER = 'REGISTER',
+  OTP = 'OTP',
   DASHBOARD = 'DASHBOARD',
   FIND_RIDE = 'FIND_RIDE',
   OFFER_RIDE = 'OFFER_RIDE',
@@ -20,6 +23,13 @@ export type TabParamList = {
 };
 
 export type RootStackNavigation = {
+  [SCREENS.LOGIN]: undefined;
+  [SCREENS.REGISTER]: undefined;
+  [SCREENS.OTP]: {
+    phone?: string;
+    email?: string;
+    flow: 'login' | 'register';
+  };
   [SCREENS.DASHBOARD]: NavigatorScreenParams<TabParamList>;
   [SCREENS.RIDE_DETAILS]: { ride: Ride };
   [SCREENS.PROFILE]: undefined;
